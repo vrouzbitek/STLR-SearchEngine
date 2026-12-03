@@ -151,3 +151,11 @@ body {
 [data-theme="stlr"] .dot-warn {
   background: var(--accent);
 }
+
+/* Browse-mode lists scroll with the keyboard; no scrollbar in the bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

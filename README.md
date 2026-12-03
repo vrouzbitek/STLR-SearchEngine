@@ -84,7 +84,10 @@ powershell -File scripts/smoke-release.ps1   # release exe must start and stay u
 | `↑` `↓` | Move selection (`↑` from the first row selects the answer card) |
 | `→` / `←` | Expand / collapse an app's actions and recent projects |
 | `Esc` | Hide (never teaches the brain) |
-| `Ctrl+Enter` | Open the source of an instant answer |
+| `Ctrl+Enter` | Open the source of an instant answer; on a file or folder, show it in Explorer |
+| `Ctrl+Shift+C` | Copy the selected file's or folder's full path |
+
+**Browse mode.** Type a path (`C:\`, `D:/Music/`, `~\Downloads\`) or press `→` on any folder result, and the bar lists that folder. The text after the last `\` filters it in RAM (the folder is read once, off the UI thread). `→` or `Tab` opens the selected folder, `←` on an empty filter goes up, `Enter` opens, `F2` renames (never overwrites), `Ctrl+Enter` shows it in Explorer. Typed paths are never learned by the brain.
 
 Commands: `/settings`, `/brain`, `/brain pause`, `/brain resume`, `/brain reseed`, `/brain reset`.
 
@@ -145,6 +148,7 @@ src-tauri/src/
   brain.rs        SQLite (WAL) + RAM mirror: frecency, skip penalty, retype links, context, seeding
   apps.rs         Start Menu index (.lnk/.exe) + fuzzy scoring
   everything.rs   Everything IPC over WM_COPYDATA (no DLL)
+  browse.rs       browse mode: a typed path lists its folder (cached, filtered in RAM), natural order, safe rename
   subactions.rs   recent projects via AssocQueryStringW + actions.json packs
   tabs.rs         localhost WebSocket bridge for the MV3 extension
   bookmarks.rs    Chromium Bookmarks JSON (Edge / Chrome / Brave, all profiles)

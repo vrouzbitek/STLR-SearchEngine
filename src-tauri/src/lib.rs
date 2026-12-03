@@ -3,6 +3,7 @@ mod apps;
 mod autostart;
 mod bookmarks;
 mod brain;
+mod browse;
 mod calc;
 mod clipboard;
 mod commands;
@@ -185,6 +186,40 @@ async fn search_files(query: String, app: AppHandle) -> Vec<Hit> {
     })
     .await
     .unwrap_or_default()
+}
+
+/// Browse mode: the query is a path (`C:\Users\wo`). Async: a folder not read in the last 2 s is read on a
+/// blocking thread; a cached one is only filtered in RAM. None: not a path, run the normal search.
+#[tauri::command]
+async fn browse(query: String) -> Option<browse::Browse> {
+    tauri::async_runtime::spawn_blocking(move || browse::browse(&query)).await.ok().flatten()
+}
+
+/// F2 in browse mode. Same folder only, never overwrites. Returns the new full path.
+#[tauri::command]
+async fn rename_path(path: String, new_name: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || browse::rename(&path, &new_name)).await.map_err(|e| e.to_string())?
+}
+
+/// Ctrl+Enter on a file or folder: open its folder in Explorer with it selected.
+#[tauri::command]
+async fn reveal(path: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut cmd = std::process::Command::new("explorer.exe");
+        #[cfg(windows)]
+        {
+            // explorer parses `/select,"path"` itself; std's argument quoting would break it.
+            use std::os::windows::process::CommandExt;
+            cmd.raw_arg(format!("/select,\"{}\"", path));
+        }
+        unsafe {
+            use windows::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, ASFW_ANY};
+            let _ = AllowSetForegroundWindow(ASFW_ANY);
+        }
+        cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[derive(Serialize)]
@@ -749,7 +784,10 @@ pub fn run() {
             copy_text,
             instant_answer,
             get_icon,
-            launch
+            launch,
+            browse,
+            rename_path,
+            reveal
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
