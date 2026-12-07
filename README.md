@@ -143,7 +143,7 @@ PRs with new packs are welcome.
 src-tauri/src/
   lib.rs          commands, windows, ranking glue (rerank, pinning, children)
   brain.rs        SQLite (WAL) + RAM mirror: frecency, skip penalty, retype links, context, seeding
-  apps.rs         Start Menu index (.lnk/.exe) + fuzzy scoring
+  apps.rs         Start Menu index (.lnk/.exe) + Store/MSIX apps without a shortcut (shell:AppsFolder) + fuzzy scoring
   everything.rs   Everything IPC over WM_COPYDATA (no DLL)
   subactions.rs   recent projects via AssocQueryStringW + actions.json packs
   tabs.rs         localhost WebSocket bridge for the MV3 extension

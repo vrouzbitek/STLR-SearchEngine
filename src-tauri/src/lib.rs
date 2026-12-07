@@ -486,6 +486,9 @@ async fn launch(path: String, kind: String) -> Result<&'static str, String> {
             use windows::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, ASFW_ANY};
             let _ = AllowSetForegroundWindow(ASFW_ANY);
         }
+        if let Some(r) = apps::launch_store(&path) {
+            return r.map(|_| "launched"); // "shell:AppsFolder\<AUMID>" is no file, open_path would reject it
+        }
         tauri_plugin_opener::open_path(&path, None::<&str>).map(|_| "launched").map_err(|e| e.to_string())
     })
     .await
