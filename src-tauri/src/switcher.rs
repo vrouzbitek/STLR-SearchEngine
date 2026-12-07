@@ -101,7 +101,8 @@ fn process_app_id(pid: u32) -> Option<String> {
     }
 }
 
-fn aumid_key(id: &str) -> String {
+/// RUNNING / resolve() key of a packaged app: "aumid:<lowercased AppUserModelID>".
+pub fn aumid_key(id: &str) -> String {
     format!("aumid:{}", id.to_lowercase())
 }
 
@@ -128,11 +129,14 @@ fn ext(path: &str) -> String {
 }
 
 pub fn is_app_path(path: &str) -> bool {
-    matches!(ext(path).as_str(), "exe" | "lnk")
+    matches!(ext(path).as_str(), "exe" | "lnk") || crate::apps::store_app_id(path).is_some()
 }
 
 /// Target exe of an .exe/.lnk (lowercased). Resolves and caches .lnk via IShellLink; call off the hot path.
 pub fn resolve(path: &str) -> Option<String> {
+    if let Some(id) = crate::apps::store_app_id(path) {
+        return Some(aumid_key(id)); // Store app indexed without a shortcut
+    }
     match ext(path).as_str() {
         "exe" => Some(path.to_lowercase()),
         "lnk" => {
@@ -176,6 +180,9 @@ fn squirrel_app(exe: &str) -> String {
 
 /// Hot-path variant: cache only, never touches COM or disk.
 fn cached_target(path: &str) -> Option<String> {
+    if let Some(id) = crate::apps::store_app_id(path) {
+        return Some(aumid_key(id));
+    }
     match ext(path).as_str() {
         "exe" => Some(path.to_lowercase()),
         "lnk" => TARGETS.lock().unwrap().get(&path.to_lowercase()).cloned().flatten(),

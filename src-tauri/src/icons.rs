@@ -40,13 +40,14 @@ pub fn icon(path: &str, kind: &str) -> Option<String> {
     data
 }
 
-/// Shortcuts to packaged (MSIX/Store) apps: the shell renders some of them as a gray plated tile
+/// Packaged (MSIX/Store) apps and their shortcuts: the shell renders some of them as a gray plated tile
 /// (e.g. Claude), so read the package's own Square44x44Logo PNG instead.
 fn msix_logo_png(path: &str) -> Option<Vec<u8>> {
-    if !path.to_ascii_lowercase().ends_with(".lnk") {
-        return None;
-    }
-    let app_id = crate::switcher::lnk_app_id(path)?;
+    let app_id = match crate::apps::store_app_id(path) {
+        Some(id) => id.to_string(), // Store app indexed without a shortcut
+        None if path.to_ascii_lowercase().ends_with(".lnk") => crate::switcher::lnk_app_id(path)?,
+        None => return None,
+    };
     let dir = package_dir(app_id.split('!').next()?)?;
     let manifest = std::fs::read_to_string(dir.join("AppxManifest.xml")).ok()?;
     let rel = manifest_attr(&manifest, "Square44x44Logo")?;
